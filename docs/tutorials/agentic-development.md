@@ -88,7 +88,7 @@ Run `pyrite orient` to see the entry types, recent changes, and operational cont
 pyrite orient -k itsdangerous --detail brief
 ```
 
-<!-- runner: expect-text "name": "itsdangerous" -->
+<!-- runner: expect-text "kb": "itsdangerous" -->
 <!-- runner: expect-text "backlog_item" -->
 
 ```json
@@ -302,7 +302,7 @@ pyrite sw check-ready fallback-signer-verification -k itsdangerous
 pyrite sw pull-next -k itsdangerous
 ```
 
-<!-- runner: expect-text "id": "fallback-signer-verification" -->
+<!-- runner: expect-text "item_id":"fallback-signer-verification" -->
 
 ```json
 {
