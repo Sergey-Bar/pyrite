@@ -93,19 +93,16 @@ pyrite orient -k itsdangerous --detail brief
 
 ```json
 {
-  "kb": {
-    "name": "itsdangerous",
-    "type": "software",
-    "entry_count": 0
-  },
-  "entry_types": {
-    "adr": {"count": 0},
-    "backlog_item": {"count": 0},
-    "component": {"count": 0}
-  },
-  "outcome": "done"
+  "kb": "itsdangerous",
+  "kb_type": "software",
+  "total_entries": 0,
+  "schema": {...},
+  "operational_contracts": {...},
+  "software": {...}
 }
 ```
+
+The full answer is about 15 KB; this excerpt keeps the top-level shape.
 
 **Why this works ([`kb/design.md`](../../kb/design.md), Principle 6 — *Types give structure; protocols give behaviour*):** The schema and operational rules live in the KB itself, so every new agent session reads them in one call instead of learning from trial and error.
 
