@@ -107,6 +107,26 @@ class TestExpectedIds:
             runner.assert_expected_ids("echo hi", "hi", ["adr-0001"])
 
 
+class TestExpectedText:
+    def test_the_whole_phrase_present_passes(self, runner):
+        out = '{"name": "itsdangerous", "version": "2.2.0"}\n'
+        runner.assert_expected_text("pyrite x", out, '"name": "itsdangerous"')
+
+    def test_the_words_have_to_be_adjacent(self, runner):
+        out = '{"name": "something-else", "note": "itsdangerous"}\n'
+        with pytest.raises(runner.TutorialError, match="itsdangerous"):
+            runner.assert_expected_text("pyrite x", out, '"name": "itsdangerous"')
+
+    def test_pretty_printed_line_breaks_are_whitespace(self, runner):
+        out = '"name":\n    "itsdangerous"\n'
+        runner.assert_expected_text("pyrite x", out, '"name": "itsdangerous"')
+
+    def test_a_different_phrase_in_the_same_output_does_not_pass(self, runner):
+        out = '"name": "itsdangerous"\n'
+        with pytest.raises(runner.TutorialError, match="version"):
+            runner.assert_expected_text("pyrite x", out, "version 2.2.0")
+
+
 class TestStandInForTheClone:
     def test_copies_the_kb_so_a_run_leaves_the_checkout_as_it_found_it(self, runner, tmp_path):
         before = sorted(p.name for p in REPO.iterdir())

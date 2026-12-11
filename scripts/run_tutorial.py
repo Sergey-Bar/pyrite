@@ -43,8 +43,10 @@ What this deliberately does:
       refused, and, with two codes, for a command whose result the machine
       decides: `pyrite index embed` exits 0 with the model cached and 1 without
       it.
-  `<!-- runner: expect-text WORD -->`  after a ```bash block: WORD appears in
-      its output (stdout or stderr). Repeat the line for more words.
+  `<!-- runner: expect-text PHRASE -->`  after a ```bash block: the whole
+      PHRASE appears in its output (stdout or stderr), with whitespace collapsed
+      on both sides so it may span pretty-printed line breaks. The words have to
+      be adjacent; quote the text as it appears, and use one line per phrase.
   `<!-- runner: seed FIXTURE_DIR TARGET_DIR -->`  copies the fixture's files into
       TARGET_DIR (under the current directory), then runs `pyrite index sync`.
       It stands in for an "Ask your agent" step in the wiki tutorial. The
@@ -233,6 +235,21 @@ def assert_expected_ids(block: str, stdout: str, wanted: list[str]) -> None:
         raise TutorialError(
             f"the tutorial says this command finds {', '.join(missing)}, and it does not:\n"
             f"{block}\nit found: {listed}"
+        )
+
+
+def assert_expected_text(block: str, output: str, phrase: str) -> None:
+    """The whole `expect-text` phrase must appear in the block's output.
+
+    Whitespace is collapsed on both sides, so a phrase can span the
+    pretty-printed line breaks of JSON or YAML while still requiring its words
+    to be adjacent. A pair of words that only appear apart does not pass.
+    """
+    normalized_phrase = " ".join(phrase.split())
+    if normalized_phrase not in " ".join(output.split()):
+        raise TutorialError(
+            f"the tutorial says this output contains {phrase!r}:\n"
+            f"{block}\n--- output ---\n{output[:2000]}"
         )
 
 
@@ -521,13 +538,9 @@ def main(argv: list[str]) -> int:
                 elif words[:1] == ["expect-text"] and len(words) > 1:
                     if last is None:
                         raise TutorialError(f"`{text}` follows no command that ran")
-                    print(f"  [{number}] expect-text {' '.join(words[1:])}")
-                    for word in words[1:]:
-                        if word not in last_output:
-                            raise TutorialError(
-                                f"the tutorial says this output contains {word!r}:\n"
-                                f"{last[0]}\n--- output ---\n{last_output[:2000]}"
-                            )
+                    phrase = " ".join(words[1:])
+                    print(f"  [{number}] expect-text {phrase}")
+                    assert_expected_text(last[0], last_output, phrase)
                 elif words[:1] == ["seed"] and len(words) == 3:
                     print(f"  [{number}] seed {words[1]} -> {words[2]}")
                     seed_fixture(words[1], words[2], cwd, env)
